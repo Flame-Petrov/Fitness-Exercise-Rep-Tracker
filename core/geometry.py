@@ -1,0 +1,53 @@
+import numpy as np
+
+
+def to_xy(point):
+    return np.array([float(point[0]), float(point[1])], dtype=np.float32)
+
+
+def midpoint(p1, p2):
+    p1 = to_xy(p1)
+    p2 = to_xy(p2)
+    return (p1 + p2) / 2.0
+
+
+def angle_deg(a, b, c):
+    """
+    Angle ABC in degrees.
+    """
+    a = to_xy(a)
+    b = to_xy(b)
+    c = to_xy(c)
+
+    ba = a - b
+    bc = c - b
+
+    norm_ba = np.linalg.norm(ba)
+    norm_bc = np.linalg.norm(bc)
+
+    if norm_ba < 1e-6 or norm_bc < 1e-6:
+        return None
+
+    cosang = np.dot(ba, bc) / (norm_ba * norm_bc)
+    cosang = np.clip(cosang, -1.0, 1.0)
+    return float(np.degrees(np.arccos(cosang)))
+
+
+def torso_angle_from_vertical(shoulder_mid, hip_mid):
+    """
+    0 deg = perfectly vertical torso
+    """
+    shoulder_mid = to_xy(shoulder_mid)
+    hip_mid = to_xy(hip_mid)
+
+    vec = shoulder_mid - hip_mid
+    norm = np.linalg.norm(vec)
+    if norm < 1e-6:
+        return None
+
+    vertical = np.array([0.0, -1.0], dtype=np.float32)
+    vec = vec / norm
+
+    cosang = np.dot(vec, vertical)
+    cosang = np.clip(cosang, -1.0, 1.0)
+    return float(np.degrees(np.arccos(cosang)))
