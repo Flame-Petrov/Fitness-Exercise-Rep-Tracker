@@ -1,121 +1,121 @@
-"""All user-facing HUD copy in one place (Bulgarian)."""
+"""All user-facing HUD copy in one place (English)."""
 
 STRINGS = {
-    "exercise": {"squat": "Клек", "pushup": "Лицеви опори"},   # selector shows .upper()
+    "exercise": {"squat": "Squat", "pushup": "Push-ups"},   # selector shows .upper()
     "exercise_keys": {"squat": "1", "pushup": "2"},
-    "phase": {"top": "Горе", "descending": "Надолу", "bottom": "Долу", "ascending": "Нагоре"},
-    "reps_caption": "ПОВТОРЕНИЯ",
-    "depth_caption": "ДЪЛБОЧИНА",
-    "live": "НА ЖИВО",
-    "video": "ВИДЕО",
-    "hints": [("1", "Клек"), ("2", "Лицеви опори"), ("Enter", "Меню"), ("R", "Нулиране"), ("Esc", "Изход")],
-    "rep_label": {"correct": "Добро", "acceptable": "Приемливо", "incorrect": "Неправилно"},
-    "points": "т.",
-    "no_person_live": ("Застани пред камерата", "Цялото тяло трябва да се вижда в кадъра"),
-    "no_person_video": ("Не се вижда човек", "Анализът продължава, когато някой се появи в кадъра"),
+    "phase": {"top": "Top", "descending": "Going down", "bottom": "Bottom", "ascending": "Coming up"},
+    "reps_caption": "REPS",
+    "depth_caption": "DEPTH",
+    "live": "LIVE",
+    "video": "VIDEO",
+    "hints": [("1", "Squat"), ("2", "Push-ups"), ("Enter", "Menu"), ("R", "Reset"), ("Esc", "Quit")],
+    "rep_label": {"correct": "Good", "acceptable": "OK", "incorrect": "Incorrect"},
+    "points": "pts",
+    "no_person_live": ("Step in front of the camera", "Your whole body must be visible in the frame"),
+    "no_person_video": ("No person in view", "Analysis continues when someone appears in the frame"),
     "window_title": "Fitness Coach · {exercise}",
     # Progression
-    "rank": {"beginner": "Начинаещ", "athlete": "Атлет", "pro": "Про", "legend": "Легенда"},
-    "level_panel": "НИВО {level}",
+    "rank": {"beginner": "Beginner", "athlete": "Athlete", "pro": "Pro", "legend": "Legend"},
+    "level_panel": "LEVEL {level}",
     "xp_gain": "+{xp} XP",
-    "new_record": "НОВ РЕКОРД!",
+    "new_record": "NEW RECORD!",
     "records": {
-        "most_reps": "Най-много повторения: {value}",
-        "deepest": {"squat": "Най-дълбок клек: {value}°", "pushup": "Най-ниска лицева опора: {value}°"},
-        "best_avg": "Най-добър среден резултат: {value} т.",
-        "perfect_run": "Най-дълга серия перфектни: {value}",
-        "best_range": "Най-голям обхват: {value} %",
+        "most_reps": "Most reps: {value}",
+        "deepest": {"squat": "Deepest squat: {value}°", "pushup": "Lowest push-up: {value}°"},
+        "best_avg": "Best average score: {value} pts",
+        "perfect_run": "Longest perfect streak: {value}",
+        "best_range": "Widest range: {value} %",
     },
-    "menu_custom": "МОИ",
-    "gauge_custom": "ДВИЖЕНИЕ",
-    "camera_hint": {"side": "Камера: отстрани", "front": "Камера: отпред"},
-    "switched_to": "Превключено на {name}",
-    "launcher_streak": "дни поред",
-    "launcher_level": "Ниво {level}",
+    "menu_custom": "MINE",
+    "gauge_custom": "MOTION",
+    "camera_hint": {"side": "Camera: side", "front": "Camera: front"},
+    "switched_to": "Switched to {name}",
+    "launcher_streak": "day streak",
+    "launcher_level": "Level {level}",
     "launcher_xp": "{done} / {total} XP",
 }
 
 
-MONTHS = ["яну", "фев", "мар", "апр", "май", "юни", "юли", "авг", "сеп", "окт", "ное", "дек"]
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
-# "Нива и прогрес" screen and its launcher entry points
+# "Levels & progress" screen and its launcher entry points
 PROGRESS = {
-    "button": "Нива и прогрес",
-    "library_button": "Моите упражнения ({n})",
-    "footer_hint": "Стрелки + Enter — избор · P — прогрес · Esc — изход",
-    "teach_card": "Научи ново упражнение",
-    "window_title": "Fitness Coach · Нива и прогрес",
-    "title": "Нива и прогрес",
-    "back": "‹ Към менюто",
-    "sum.xp": "ОБЩО XP",
-    "sum.valid": "ПРАВИЛНИ ПОВТОРЕНИЯ",
-    "sum.best": "НАЙ-ВИСОКО НИВО",
-    "sum.days": "ТРЕНИРОВЪЧНИ ДНИ",
-    "sum.valid_of": "от {n}",
-    "sum.days_ctx": "последните 30 дни",
-    "filter.all": "Всички {n}",
-    "filter.builtin": "Вградени {n}",
-    "filter.custom": "Мои {n}",
-    "sort": "Подреди: {by}",
-    "sort.level": "Ниво",
-    "sort.recent": "Последно тренирани",
-    "sort.name": "Име",
-    "sort.recent_short": "Последно",   # in the toolbar label, where the full text doesn't fit
-    "row.xp": "{done} / {total} XP · още {left} XP",
-    "never": "Още не е тренирано",
-    "kind.builtin": "Вградено · от {date}",
-    "kind.custom": "Мое упражнение · от {date}",
-    "kind.builtin_new": "Вградено",
-    "kind.custom_new": "Мое упражнение",
-    "to_next": "{done} / {total} XP до ниво {next}",
-    "perfect_reps": "≈ {k} перфектни повторения",
-    "perfect_rep": "≈ 1 перфектно повторение",
-    "train": "Тренирай",
-    "ladder": "СТЪПКИ",
-    "to_rank": "До {rank}: още {levels} нива · ≈ {xp} XP",
-    "to_rank_one": "До {rank}: още 1 ниво · ≈ {xp} XP",
-    "max_rank": "Достигна най-високия ранг",
-    "rank_level": "ниво {n}",
-    "stat.reps": "ПОВТОРЕНИЯ",
-    "stat.valid": "ПРАВИЛНИ",
-    "stat.avg": "СРЕДЕН РЕЗУЛТАТ",
-    "stat.last": "ПОСЛЕДНО",
-    "chart.xp": "XP ПО ТРЕНИРОВЪЧНИ ДНИ",
-    "chart.single_day": "Тренирай още дни, за да видиш развитието",
-    "tooltip.day": "{date} · {xp} XP · {reps} повторения · {valid} правилни",
+    "button": "Levels & progress",
+    "library_button": "My exercises ({n})",
+    "footer_hint": "Arrows + Enter: select · P: progress · Esc: quit",
+    "teach_card": "Teach a new exercise",
+    "window_title": "Fitness Coach · Levels & progress",
+    "title": "Levels & progress",
+    "back": "‹ Back to menu",
+    "sum.xp": "TOTAL XP",
+    "sum.valid": "CORRECT REPS",
+    "sum.best": "HIGHEST LEVEL",
+    "sum.days": "TRAINING DAYS",
+    "sum.valid_of": "of {n}",
+    "sum.days_ctx": "last 30 days",
+    "filter.all": "All {n}",
+    "filter.builtin": "Built-in {n}",
+    "filter.custom": "Mine {n}",
+    "sort": "Sort: {by}",
+    "sort.level": "Level",
+    "sort.recent": "Recently trained",
+    "sort.name": "Name",
+    "sort.recent_short": "Recent",   # in the toolbar label, where the full text doesn't fit
+    "row.xp": "{done} / {total} XP · {left} XP to go",
+    "never": "Not trained yet",
+    "kind.builtin": "Built-in · since {date}",
+    "kind.custom": "My exercise · since {date}",
+    "kind.builtin_new": "Built-in",
+    "kind.custom_new": "My exercise",
+    "to_next": "{done} / {total} XP to level {next}",
+    "perfect_reps": "≈ {k} perfect reps",
+    "perfect_rep": "≈ 1 perfect rep",
+    "train": "Train",
+    "ladder": "RANKS",
+    "to_rank": "To {rank}: {levels} more levels · ≈ {xp} XP",
+    "to_rank_one": "To {rank}: 1 more level · ≈ {xp} XP",
+    "max_rank": "Highest rank reached",
+    "rank_level": "level {n}",
+    "stat.reps": "REPS",
+    "stat.valid": "CORRECT",
+    "stat.avg": "AVERAGE SCORE",
+    "stat.last": "LAST TRAINED",
+    "chart.xp": "XP PER TRAINING DAY",
+    "chart.single_day": "Train on more days to see your progress",
+    "tooltip.day": "{date} · {xp} XP · {reps} reps · {valid} correct",
     "tooltip.quality": "{label}: {n} ({pct} %)",
-    "quality": "КАЧЕСТВО НА ПОВТОРЕНИЯТА",
-    "errors": "НАЙ-ЧЕСТИ ГРЕШКИ",
-    "no_errors": "Без чести грешки 👏",
-    "records": "РЕКОРДИ",
+    "quality": "REP QUALITY",
+    "errors": "MOST COMMON MISTAKES",
+    "no_errors": "No common mistakes 👏",
+    "records": "RECORDS",
     "no_record": "—",
-    "best_avg_hint": "след първата серия от {n}+ повторения",
-    "empty": "Още не си тренирал това упражнение",
-    "empty_list": "Няма упражнения в този филтър",
+    "best_avg_hint": "after your first set of {n}+ reps",
+    "empty": "You haven't trained this exercise yet",
+    "empty_list": "No exercises in this filter",
 }
 
 RELATIVE_DAYS = {
-    "today": "днес", "yesterday": "вчера", "days": "преди {n} дни",
-    "month": "преди 1 месец", "months": "преди {n} месеца",
+    "today": "today", "yesterday": "yesterday", "days": "{n} days ago",
+    "month": "1 month ago", "months": "{n} months ago",
 }
 
 ERROR_LABELS = {
-    "insufficient_depth": "Недостатъчна дълбочина",
-    "torso_lean": "Наклон на торса",
-    "incomplete_lockout": "Непълно изправяне",
-    "invalid_rep_timing": "Неравномерно темпо",
-    "low_confidence": "Не се виждаш добре в кадъра",
-    "body_line_break": "Счупена линия на тялото",
-    "insufficient_range": "Непълен обхват",
+    "insufficient_depth": "Not deep enough",
+    "torso_lean": "Torso leaning",
+    "incomplete_lockout": "Incomplete lockout",
+    "invalid_rep_timing": "Uneven tempo",
+    "low_confidence": "Not clearly visible",
+    "body_line_break": "Broken body line",
+    "insufficient_range": "Partial range",
 }
-FORM_ERROR_LABEL = "Форма: {joint}"
+FORM_ERROR_LABEL = "Form: {joint}"
 
 RECORD_CAPTIONS = {
-    "most_reps": "Най-много повторения в серия",
-    "perfect_run": "Най-дълга серия перфектни",
-    "best_avg": "Най-добър среден резултат",
-    "deepest": {"squat": "Най-дълбок клек", "pushup": "Най-ниска лицева опора"},
-    "best_range": "Най-голям обхват",
+    "most_reps": "Most reps in a set",
+    "perfect_run": "Longest perfect streak",
+    "best_avg": "Best average score",
+    "deepest": {"squat": "Deepest squat", "pushup": "Lowest push-up"},
+    "best_range": "Widest range",
 }
 
 
@@ -132,11 +132,11 @@ def record_caption(kind: str, exercise: str) -> str:
 
 
 def error_label(code: str) -> str:
-    """Rep error code → Bulgarian label; "form:<joint>" uses the custom-exercise joint names."""
+    """Rep error code → display label; "form:<joint>" uses the custom-exercise joint names."""
     if code.startswith("form:"):
-        from core.custom.features import FEATURE_LABELS_BG
+        from core.custom.features import FEATURE_LABELS
         feature = code.split(":")[1]
-        joint = FEATURE_LABELS_BG.get(feature) or FEATURE_LABELS_BG.get(f"{feature}_lo") or feature
+        joint = FEATURE_LABELS.get(feature) or FEATURE_LABELS.get(f"{feature}_lo") or feature
         return FORM_ERROR_LABEL.format(joint=joint)
     return ERROR_LABELS.get(code, code)
 
@@ -146,13 +146,13 @@ def format_xp(xp: float) -> str:
 
 
 def format_int(n: float) -> str:
-    """1495 → "1 495" (thin-space thousands separator); halves round up (450.5 → 451)."""
+    """1495 → "1,495"; halves round up (450.5 → 451)."""
     value = int(abs(n) + 0.5) * (-1 if n < 0 else 1)
-    return f"{value:,}".replace(",", " ")
+    return f"{value:,}"
 
 
 def format_date(day, with_year: bool = True) -> str:
-    """date / datetime → "16 окт 2026" (or "16 окт"). Not via locale: it's unreliable on Windows."""
+    """date / datetime → "16 Oct 2026" (or "16 Oct"). Not via locale: it's unreliable on Windows."""
     text = f"{day.day} {MONTHS[day.month - 1]}"
     return f"{text} {day.year}" if with_year else text
 

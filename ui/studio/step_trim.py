@@ -1,4 +1,4 @@
-"""Step 2 — Изрязване: in/out points and cut ranges, then export clip.mp4 (spec §6.2)."""
+"""Step 2 — Trim: in/out points and cut ranges, then export clip.mp4 (spec §6.2)."""
 import time
 import tkinter as tk
 

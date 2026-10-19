@@ -25,12 +25,12 @@ FEATURE_NAMES: List[str] = (
 N_FEATURES = len(FEATURE_NAMES)
 
 # Bulgarian labels used for generated coaching cues
-FEATURE_LABELS_BG: Dict[str, str] = {
-    "elbow_lo": "лакътя", "elbow_hi": "лакътя",
-    "shoulder_lo": "рамото", "shoulder_hi": "рамото",
-    "hip_lo": "таза", "hip_hi": "таза",
-    "knee_lo": "коляното", "knee_hi": "коляното",
-    "torso_lean": "торса", "body_line": "тялото",
+FEATURE_LABELS: Dict[str, str] = {
+    "elbow_lo": "elbow", "elbow_hi": "elbow",
+    "shoulder_lo": "shoulder", "shoulder_hi": "shoulder",
+    "hip_lo": "hips", "hip_hi": "hips",
+    "knee_lo": "knee", "knee_hi": "knee",
+    "torso_lean": "torso", "body_line": "body line",
 }
 
 # "Joints that matter" chips in the Studio → the features they control

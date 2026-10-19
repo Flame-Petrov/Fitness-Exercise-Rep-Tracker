@@ -265,12 +265,12 @@ def read_window_action(window_name: str, wait_ms: int) -> Optional[str]:
 
 
 EXERCISE_SWITCH_FEEDBACK = {
-    "squat": "Превключено на клек",
-    "pushup": "Превключено на лицеви опори",
+    "squat": "Switched to squat",
+    "pushup": "Switched to push-ups",
 }
-RESET_FEEDBACK = "Броячът е нулиран"
-FULL_BODY_FEEDBACK = "Цялото тяло трябва да е в кадъра"
-CUSTOM_JOINTS_FEEDBACK = "Застани така, че движението да се вижда в кадъра"
+RESET_FEEDBACK = "Counter reset"
+FULL_BODY_FEEDBACK = "Your whole body must be in frame"
+CUSTOM_JOINTS_FEEDBACK = "Make sure the movement is in frame"
 
 Rect = Tuple[int, int, int, int]
 
@@ -283,21 +283,21 @@ def point_in_rect(x: float, y: float, rect: Optional[Rect]) -> bool:
 
 
 CAMERA_NOT_FOUND_MESSAGE = (
-    "Не е открита камера.\n\n"
-    "Възможни причини:\n"
-    "• Камерата не е свързана или е изключена\n"
-    "• Друго приложение (Zoom, Teams, Skype, браузър) вече използва камерата\n"
-    "• Достъпът до камерата е забранен в Windows:\n"
+    "No camera was found.\n\n"
+    "Possible causes:\n"
+    "• The camera is not connected or is turned off\n"
+    "• Another app (Zoom, Teams, Skype, a browser) is already using the camera\n"
+    "• Camera access is blocked in Windows:\n"
     "   Settings → Privacy & security → Camera →\n"
-    "   включи \"Let desktop apps access your camera\"\n"
-    "• Липсва или е повреден драйвер (провери в Device Manager)\n\n"
-    "Отстрани проблема и опитай отново."
+    "   turn on \"Let desktop apps access your camera\"\n"
+    "• The driver is missing or broken (check Device Manager)\n\n"
+    "Fix the problem and try again."
 )
 
 CAMERA_LOST_MESSAGE = (
-    "Връзката с камерата беше прекъсната.\n\n"
-    "Провери дали камерата е свързана и дали друго приложение не я е заело, "
-    "след което опитай отново."
+    "The connection to the camera was lost.\n\n"
+    "Check that the camera is connected and not in use by another app, "
+    "then try again."
 )
 
 
@@ -406,7 +406,7 @@ def _make_level_card(parent, name: str, info: Dict, command=None):
 
 
 def _make_teach_card(parent, command):
-    """Placeholder next to the only trained exercise: "+ Научи ново упражнение"."""
+    """Placeholder next to the only trained exercise: "+ Teach a new exercise"."""
     colors = LAUNCHER_COLORS
     canvas = _stat_card(parent, command)
     canvas.create_text(STAT_CARD_W / 2, STAT_CARD_H / 2, text="+  " + PROGRESS["teach_card"],
@@ -499,7 +499,7 @@ def choose_input_source(profile: Optional[Dict] = None, custom_count: int = 0,
     def on_upload():
         file_path = filedialog.askopenfilename(
             parent=root,
-            title="Избери видео файл",
+            title="Choose a video file",
             filetypes=[
                 ("Video files", "*.mp4 *.avi *.mov *.mkv *.wmv *.webm"),
                 ("All files", "*.*"),
@@ -541,11 +541,11 @@ def choose_input_source(profile: Optional[Dict] = None, custom_count: int = 0,
     if profile is not None:
         _make_streak_chip(header, profile["streak"]).pack(side="right")
     tk.Label(
-        content, text="Избери входен източник", bg=colors["bg"], fg=colors["text"],
+        content, text="Choose an input source", bg=colors["bg"], fg=colors["text"],
         font=("Segoe UI Variable Display", 22, "bold"),
     ).pack(anchor="w", pady=(2, 4))
     tk.Label(
-        content, text="Live камера или качване на видео файл", bg=colors["bg"], fg=colors["muted"],
+        content, text="Live camera or upload a video file", bg=colors["bg"], fg=colors["muted"],
         font=("Segoe UI", 11),
     ).pack(anchor="w", pady=(0, 16))
 
@@ -556,12 +556,12 @@ def choose_input_source(profile: Optional[Dict] = None, custom_count: int = 0,
 
     live_card = _make_source_card(
         content, camera_icon, icon_font,
-        "Live Video Stream", "Анализ в реално време от камерата", on_live,
+        "Live Video Stream", "Real-time analysis from your camera", on_live,
     )
     live_card.pack(pady=(0, 10))
     _make_source_card(
         content, upload_icon, icon_font,
-        "Upload Video", "Избери видео файл от компютъра", on_upload,
+        "Upload Video", "Pick a video file from your computer", on_upload,
     ).pack(pady=(0, 10))
     _make_source_card(
         content, teach_icon, icon_font,
@@ -609,7 +609,7 @@ def run_analysis(source_mode, source_value, store: ProgressStore, registry: Exer
     if source_mode == "live":
         cap = open_camera()
         if cap is None:
-            show_error_dialog("Камерата не е намерена", CAMERA_NOT_FOUND_MESSAGE)
+            show_error_dialog("Camera not found", CAMERA_NOT_FOUND_MESSAGE)
             return
     else:
         cap = cv2.VideoCapture(source_value)
@@ -621,9 +621,9 @@ def run_analysis(source_mode, source_value, store: ProgressStore, registry: Exer
         if not cap.isOpened():
             cap.release()
             show_error_dialog(
-                "Видеото не може да се отвори",
-                f"Файлът не може да бъде отворен:\n{source_value}\n\n"
-                "Провери дали файлът съществува и е във поддържан формат.",
+                "The video can't be opened",
+                f"The file could not be opened:\n{source_value}\n\n"
+                "Check that the file exists and is in a supported format.",
             )
             return
 
@@ -670,7 +670,7 @@ def run_analysis(source_mode, source_value, store: ProgressStore, registry: Exer
     analyzer, rep_counter, logger, active_rules = registry.build(exercise)
     tracker = build_tracker(active_rules)
 
-    current_feedback = "Готов"
+    current_feedback = "Ready"
     cached_pose_xy: Optional[np.ndarray] = None
     cached_pose_conf: Optional[np.ndarray] = None
     last_frame_features: Optional[Dict] = None
@@ -726,7 +726,7 @@ def run_analysis(source_mode, source_value, store: ProgressStore, registry: Exer
         exercise = next_exercise
         analyzer, rep_counter, logger, active_rules = registry.build(exercise)
         tracker = build_tracker(active_rules)
-        current_feedback = feedback_text or "Готов"
+        current_feedback = feedback_text or "Ready"
         cached_pose_xy = None
         cached_pose_conf = None
         last_frame_features = None
@@ -761,7 +761,7 @@ def run_analysis(source_mode, source_value, store: ProgressStore, registry: Exer
                 if source_mode == "video":
                     print("[INFO] Video playback finished.")
                 else:
-                    show_error_dialog("Камерата спря", CAMERA_LOST_MESSAGE)
+                    show_error_dialog("Camera stopped", CAMERA_LOST_MESSAGE)
                 break
 
             frame_index += 1

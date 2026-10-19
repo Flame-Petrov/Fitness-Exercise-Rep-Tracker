@@ -1,4 +1,4 @@
-"""Rep editing on the "mark" timeline, shared by the steps that dock it (Анализ, Маркиране)."""
+"""Rep editing on the "mark" timeline, shared by the steps that dock it (Analyze, Mark)."""
 import tkinter as tk
 from typing import Optional
 
@@ -92,7 +92,7 @@ class RepEditing:
         menu.add_command(label=S["mark.counts"], command=lambda: self.set_valid(index, True))
         menu.add_command(label=S["mark.not_counts"], command=lambda: self.set_valid(index, False))
         menu.add_separator()
-        menu.add_command(label="Изтрий", command=lambda: self.delete_rep(index))
+        menu.add_command(label="Delete", command=lambda: self.delete_rep(index))
         menu.tk_popup(x, y)
 
     def on_rep_key(self, event) -> bool:

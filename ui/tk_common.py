@@ -62,7 +62,7 @@ def _emoji_photo(emoji: str, size: int, grayscale: bool = False):
 
 
 def _make_streak_chip(parent, streak: int):
-    """🔥 N дни поред — consecutive days with enough valid reps."""
+    """🔥 N day streak — consecutive days with enough valid reps."""
     import tkinter as tk
     import tkinter.font as tkfont
 

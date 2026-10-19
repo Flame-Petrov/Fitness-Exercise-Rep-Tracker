@@ -1,4 +1,4 @@
-"""LibraryWindow: "Моите упражнения" — train, rename, re-mark or delete custom exercises (spec §7)."""
+"""LibraryWindow: "My exercises" — train, rename, re-mark or delete custom exercises (spec §7)."""
 import tkinter as tk
 from datetime import datetime
 from typing import Optional

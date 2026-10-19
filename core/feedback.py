@@ -3,46 +3,46 @@ def build_live_feedback(frame_features, rep_state, exercise):
     rep_angle = frame_features.get("rep_angle")
 
     if frame_features.get("low_confidence", False):
-        return "Застани по-ясно пред камерата"
+        return "Stand clearly in view of the camera"
 
     if exercise == "squat":
         if "torso_lean" in frame_errors:
-            return "Изправи торса"
+            return "Keep your back straight"
 
         if rep_state in ("descending", "bottom"):
             if rep_angle is not None and rep_angle > 115:
-                return "Слез по-дълбоко"
-            return "Продължи"
+                return "Go deeper"
+            return "Keep going"
 
         if rep_state == "ascending":
-            return "Изправи се горе"
+            return "Stand up tall"
 
         if rep_state == "top":
-            return "Готов"
+            return "Ready"
 
     elif exercise == "pushup":
         if "body_line_break" in frame_errors:
-            return "Стегни тялото"
+            return "Brace your body"
 
         if rep_state in ("descending", "bottom"):
             if rep_angle is not None and rep_angle > 100:
-                return "Слез по-долу"
-            return "Продължи"
+                return "Go lower"
+            return "Keep going"
 
         if rep_state == "ascending":
-            return "Разгъни ръцете горе"
+            return "Straighten your arms"
 
         if rep_state == "top":
-            return "Готов"
+            return "Ready"
 
-    return "Следи формата"
+    return "Watch your form"
 
 
 def build_feedback_from_summary(rep_summary, exercise):
     errors = rep_summary.get("errors", [])
 
     if not errors:
-        return "Добро повторение"
+        return "Good rep"
 
     if exercise == "squat":
         priority = [
@@ -53,11 +53,11 @@ def build_feedback_from_summary(rep_summary, exercise):
             "low_confidence",
         ]
         mapping = {
-            "insufficient_depth": "Слез по-дълбоко",
-            "torso_lean": "Изправи торса",
-            "incomplete_lockout": "Изправи се горе докрай",
-            "invalid_rep_timing": "Контролирай темпото",
-            "low_confidence": "Застани по-ясно пред камерата",
+            "insufficient_depth": "Go deeper",
+            "torso_lean": "Keep your back straight",
+            "incomplete_lockout": "Stand all the way up",
+            "invalid_rep_timing": "Control the tempo",
+            "low_confidence": "Stand clearly in view of the camera",
         }
     else:
         priority = [
@@ -68,40 +68,40 @@ def build_feedback_from_summary(rep_summary, exercise):
             "low_confidence",
         ]
         mapping = {
-            "insufficient_depth": "Слез по-долу",
-            "body_line_break": "Стегни тялото",
-            "incomplete_lockout": "Разгъни ръцете докрай",
-            "invalid_rep_timing": "Контролирай темпото",
-            "low_confidence": "Застани по-ясно пред камерата",
+            "insufficient_depth": "Go lower",
+            "body_line_break": "Brace your body",
+            "incomplete_lockout": "Lock out your arms",
+            "invalid_rep_timing": "Control the tempo",
+            "low_confidence": "Stand clearly in view of the camera",
         }
 
     for key in priority:
         if key in errors:
             return mapping[key]
 
-    return "Коригирай формата"
+    return "Fix your form"
 
 FEEDBACK_SEVERITY = {
-    "Готов": "success",
-    "Добро повторение": "success",
-    "Превключено на клек": "info",
-    "Превключено на лицеви опори": "info",
-    "Броячът е нулиран": "info",
-    "Цялото тяло трябва да е в кадъра": "warning",
-    "Застани така, че движението да се вижда в кадъра": "warning",
-    "Продължи": "info",
-    "Следи формата": "info",
-    "Слез по-дълбоко": "warning",
-    "Слез по-долу": "warning",
-    "Изправи се горе": "warning",
-    "Изправи се горе докрай": "warning",
-    "Разгъни ръцете горе": "warning",
-    "Разгъни ръцете докрай": "warning",
-    "Контролирай темпото": "warning",
-    "Изправи торса": "danger",
-    "Стегни тялото": "danger",
-    "Коригирай формата": "danger",
-    "Застани по-ясно пред камерата": "danger",
+    "Ready": "success",
+    "Good rep": "success",
+    "Switched to squat": "info",
+    "Switched to push-ups": "info",
+    "Counter reset": "info",
+    "Your whole body must be in frame": "warning",
+    "Make sure the movement is in frame": "warning",
+    "Keep going": "info",
+    "Watch your form": "info",
+    "Go deeper": "warning",
+    "Go lower": "warning",
+    "Stand up tall": "warning",
+    "Stand all the way up": "warning",
+    "Straighten your arms": "warning",
+    "Lock out your arms": "warning",
+    "Control the tempo": "warning",
+    "Keep your back straight": "danger",
+    "Brace your body": "danger",
+    "Fix your form": "danger",
+    "Stand clearly in view of the camera": "danger",
 }
 
 
@@ -115,15 +115,15 @@ def register_severity(text: str, severity: str):
 
 
 # ---------------------------------------------------------------- custom exercises
-CUSTOM_GO_ON = "Продължи"
-CUSTOM_RETURN = "Върни се в начална позиция"
+CUSTOM_GO_ON = "Keep going"
+CUSTOM_RETURN = "Return to the start position"
 FEEDBACK_SEVERITY.setdefault(CUSTOM_RETURN, "warning")
-FEEDBACK_SEVERITY.setdefault("Довърши движението", "warning")
+FEEDBACK_SEVERITY.setdefault("Finish the movement", "warning")
 
 
 def build_custom_live_feedback(frame_features, rep_state, analyzer):
     if frame_features.get("low_confidence", False):
-        return "Застани по-ясно пред камерата"
+        return "Stand clearly in view of the camera"
 
     form_errors = [e for e in frame_features.get("frame_errors", []) if e.startswith("form:")]
     if form_errors:
@@ -133,20 +133,20 @@ def build_custom_live_feedback(frame_features, rep_state, analyzer):
         return CUSTOM_GO_ON
     if rep_state == "ascending":
         return CUSTOM_RETURN
-    return "Готов"
+    return "Ready"
 
 
 def build_custom_feedback_from_summary(rep_summary, analyzer):
     errors = rep_summary.get("errors", [])
     if not errors:
-        return "Добро повторение"
+        return "Good rep"
     if "insufficient_range" in errors:
-        return analyzer.cues.get("insufficient_range", "Довърши движението")
+        return analyzer.cues.get("insufficient_range", "Finish the movement")
     form_errors = [e for e in errors if e.startswith("form:")]
     if form_errors:
         return analyzer.form_cue(form_errors[0])
     if "invalid_rep_timing" in errors:
-        return "Контролирай темпото"
+        return "Control the tempo"
     if "low_confidence" in errors:
-        return "Застани по-ясно пред камерата"
-    return "Коригирай формата"
+        return "Stand clearly in view of the camera"
+    return "Fix your form"

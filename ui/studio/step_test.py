@@ -1,4 +1,4 @@
-"""Step 5 — Тест и запис: replay with the live HUD, strictness, name, save (spec §6.5)."""
+"""Step 5 — Test & save: replay with the live HUD, strictness, name, save (spec §6.5)."""
 import time
 import tkinter as tk
 from typing import Dict, List, Optional
@@ -85,7 +85,7 @@ class TestStep(Step):
         Fs = np.column_stack([fill_and_smooth(state.F[:, d], state.fps, 0.1) for d in range(state.F.shape[1])])
         counter = ProgressCounter(model)
         frames, completions = [], {}
-        feedback = "Готов"
+        feedback = "Ready"
         for t in range(len(Fs)):
             result = counter.update(Fs[t], t / state.fps)
             progress = result["progress"]

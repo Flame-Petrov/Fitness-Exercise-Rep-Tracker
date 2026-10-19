@@ -25,16 +25,16 @@ CUSTOM_RULES = {"smoothing_min_cutoff": 1.0, "smoothing_beta": 0.05}
 @dataclass(frozen=True)
 class ExerciseDef:
     key: str                 # "squat" | "pushup" | "custom:<id>"
-    name: str                # "Клек"
-    short_label: str         # "КЛЕК"
+    name: str                # "Squat"
+    short_label: str         # "SQUAT"
     kind: str                # "builtin" | "custom"
     hotkey: Optional[str]    # "1".."9"
     camera_view: Optional[str] = None
 
 
 BUILTINS: Tuple[ExerciseDef, ...] = (
-    ExerciseDef("squat", "Клек", "КЛЕК", "builtin", "1"),
-    ExerciseDef("pushup", "Лицеви опори", "ЛИЦЕВИ ОПОРИ", "builtin", "2"),
+    ExerciseDef("squat", "Squat", "SQUAT", "builtin", "1"),
+    ExerciseDef("pushup", "Push-ups", "PUSH-UPS", "builtin", "2"),
 )
 BUILTIN_NAMES = tuple(d.name for d in BUILTINS)
 

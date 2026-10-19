@@ -24,6 +24,13 @@ _TRANSLIT = {
     "ъ": "a", "ь": "y", "ю": "yu", "я": "ya",
 }
 
+# Default cues saved while the UI was in Bulgarian. They are dropped on load so the
+# English defaults apply; cues the user wrote themselves are kept.
+_LEGACY_DEFAULT_CUES = {
+    "Довърши движението", "Внимавай с лакътя", "Внимавай с рамото", "Внимавай с таза",
+    "Внимавай с коляното", "Внимавай с торса", "Внимавай с тялото",
+}
+
 
 def slugify(name: str) -> str:
     out = []
@@ -101,7 +108,7 @@ class CustomExercise:
             updated_at=data.get("updated_at", now_iso()),
             camera_view=data.get("camera_view", "side"),
             excluded=list(data.get("excluded", [])),
-            cues=dict(data.get("cues", {})),
+            cues={k: v for k, v in data.get("cues", {}).items() if v not in _LEGACY_DEFAULT_CUES},
             validation=dict(data.get("validation", {})),
             clip=dict(data.get("clip", {})),
             folder=folder,
@@ -136,7 +143,7 @@ class ExerciseStore:
             print(f"[WARN] Skipping custom exercise {folder.name}: {e}")
             return None
         if int(data.get("schema_version", 0)) > SCHEMA_VERSION:
-            print(f"[WARN] Skipping {folder.name}: Упражнението е създадено с по-нова версия")
+            print(f"[WARN] Skipping {folder.name}: the exercise was created by a newer version")
             return None
         try:
             return CustomExercise.from_json(data, folder)

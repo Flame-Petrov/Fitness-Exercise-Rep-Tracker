@@ -6,11 +6,11 @@ from typing import Dict, Optional
 
 import numpy as np
 
-from core.custom.features import FEATURE_LABELS_BG, FEATURE_NAMES, frame_features
+from core.custom.features import FEATURE_LABELS, FEATURE_NAMES, frame_features
 from core.custom.model import ExerciseModel
 
-DEFAULT_FINISH_CUE = "Довърши движението"
-DEFAULT_FORM_CUE = "Внимавай с {label}"
+DEFAULT_FINISH_CUE = "Finish the movement"
+DEFAULT_FORM_CUE = "Watch your {label}"
 
 
 def cue_key(feature: str) -> str:
@@ -22,7 +22,7 @@ def cue_key(feature: str) -> str:
 def default_cues(model: ExerciseModel) -> Dict[str, str]:
     cues = {"insufficient_range": DEFAULT_FINISH_CUE}
     for check in model.form_checks:
-        cues.setdefault(cue_key(check.feature), DEFAULT_FORM_CUE.format(label=FEATURE_LABELS_BG[check.feature]))
+        cues.setdefault(cue_key(check.feature), DEFAULT_FORM_CUE.format(label=FEATURE_LABELS[check.feature]))
     return cues
 
 
@@ -34,7 +34,7 @@ class CustomAnalyzer:
     def form_cue(self, error: str) -> str:
         """"form:knee_lo:more" → the saved cue for that joint."""
         feature = error.split(":")[1]
-        return self.cues.get(cue_key(feature), DEFAULT_FORM_CUE.format(label=FEATURE_LABELS_BG.get(feature, feature)))
+        return self.cues.get(cue_key(feature), DEFAULT_FORM_CUE.format(label=FEATURE_LABELS.get(feature, feature)))
 
     def extract_frame_features(self, kpts_xy, kpts_conf, visible=None) -> Dict:
         features = frame_features(kpts_xy, kpts_conf, visible=visible)

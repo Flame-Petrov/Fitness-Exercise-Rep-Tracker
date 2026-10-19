@@ -1,4 +1,4 @@
-"""Step 1 — Запис: record with the camera or upload a video (spec §6.1)."""
+"""Step 1 — Record: record with the camera or upload a video (spec §6.1)."""
 import threading
 import time
 import tkinter as tk

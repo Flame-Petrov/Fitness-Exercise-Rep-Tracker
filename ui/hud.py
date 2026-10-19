@@ -69,7 +69,7 @@ class HudState:
     progress: Optional[float] = None
     best_progress: Optional[float] = None
     peak_threshold: Optional[float] = None
-    chip_hint: Optional[str] = None     # e.g. "Камера: отстрани", shown in the source chip
+    chip_hint: Optional[str] = None     # e.g. "Camera: side", shown in the source chip
 
 
 @dataclass
@@ -114,7 +114,7 @@ class HudAnim:
             self.xp_from = self.level_shown
 
     def on_records(self, texts, now: float):
-        """Queues "НОВ РЕКОРД!" toasts; several records broken at once play one after another."""
+        """Queues "NEW RECORD!" toasts; several records broken at once play one after another."""
         self.record_queue.extend(texts)
         if self.record_text is None and self.record_queue:
             self.record_text = self.record_queue.popleft()
@@ -146,10 +146,10 @@ def _approach(value: float, target: float, max_step: float) -> float:
 
 
 def feedback_icon(text: str, severity: str) -> str:
-    lowered = text.lower()
-    if "долу" in lowered or "дълбоко" in lowered:
+    words = text.lower().split()
+    if "deeper" in words or "lower" in words:        # "Go deeper", "Go lower"
         return "arrow_down"
-    if "горе" in lowered or "разгъни" in lowered:
+    if "up" in words or "arms" in words:             # "Stand up tall", "Lock out your arms"
         return "arrow_up"
     return {"danger": "alert", "info": "info", "success": "check"}.get(severity, "alert")
 
@@ -251,7 +251,7 @@ def _default_menu_items():
 
 
 def _menu_layout(items, u: float):
-    """Rows of the open menu: ("item", (key, label, hotkey), y) plus the separator and "МОИ" caption."""
+    """Rows of the open menu: ("item", (key, label, hotkey), y) plus the separator and "MINE" caption."""
     pad, item_h = 6 * u, 48 * u
     rows, y, custom_shown = [], pad, 0
     for key, label, hotkey, kind in items:
@@ -436,7 +436,7 @@ def _gauge_card_bitmap(u: float, caption_text: str):
     layer.rounded_rect(0, 0, w, h, theme.R_CARD * u, fill=theme.SURFACE,
                        outline=theme.STROKE, width=theme.BORDER_W * u)
 
-    # "ДЪЛБОЧИНА" at 11 px is ~70 px wide: it only fits the 72 px card untracked and slightly smaller
+    # Long gauge captions (e.g. "ДЪЛБОЧИНА", ~70 px at 11 px) only fit the 72 px card untracked and slightly smaller
     caption, spec = fit_text(caption_text,
                              [_fs(theme.T_CAPTION_SMALL, u, s) for s in (1.0, 0.9, 0.8)],
                              w - 6 * u)
@@ -489,7 +489,7 @@ _PANEL_H, _PANEL_PAD, _PANEL_ROW_CY, _PANEL_BAR_Y, _PANEL_BAR_H = 66, 14, 23, 44
 
 @lru_cache(maxsize=16)
 def _level_panel_bitmap(level_text: str, rank_text: str, count_text: str, width: int, u: float):
-    """Card + "НИВО 3" + rank pill + "40 / 100 XP" + empty XP track; the fill is blitted per frame."""
+    """Card + "LEVEL 3" + rank pill + "40 / 100 XP" + empty XP track; the fill is blitted per frame."""
     layer = Layer(width, _PANEL_H * u)
     w, h = layer.width, layer.height
     layer.rounded_rect(0, 0, w, h, theme.R_MENU * u, fill=theme.SURFACE_RAISED,

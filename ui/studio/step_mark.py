@@ -1,4 +1,4 @@
-"""Step 4 — Маркиране: check the AI proposals, adjust start/peak/end, mark half reps (spec §6.4)."""
+"""Step 4 — Mark: check the AI proposals, adjust start/peak/end, mark half reps (spec §6.4)."""
 import tkinter as tk
 from typing import Optional
 
@@ -104,7 +104,7 @@ class MarkStep(RepEditing, Step):
         self.help_toggle.pack_forget()
         if self._help_open:
             self.help_label.pack(anchor="w", pady=(8, 0))
-        self.help_toggle.configure(text="Скрий ▲" if self._help_open else "Помощ ▼")
+        self.help_toggle.configure(text="Hide ▲" if self._help_open else "Help ▼")
         self.help_toggle.pack(anchor="w")
 
     def _toggle_help(self):
@@ -144,7 +144,7 @@ class MarkStep(RepEditing, Step):
                                       lambda value, index=i: self.set_valid(index, value == "1"),
                                       height=26, segment_width=30, bg=bg)
             toggle.pack(side="right", padx=4)
-            tk.Label(row, text=f"{(m.end - m.start) / fps:.1f} s".replace(".", ","), font=FONTS["body_small"],
+            tk.Label(row, text=f"{(m.end - m.start) / fps:.1f} s", font=FONTS["body_small"],
                      bg=bg, fg=theme.STUDIO_MUTED).pack(side="right", padx=4)
             for widget in (row, number, name):
                 widget.bind("<Button-1>", lambda e, index=i: self.studio.select_rep(index))

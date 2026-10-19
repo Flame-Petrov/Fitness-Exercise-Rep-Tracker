@@ -1,4 +1,4 @@
-"""Step 3 — Анализ: pose on every frame, quality report, AI rep proposals (spec §6.3)."""
+"""Step 3 — Analyze: pose on every frame, quality report, AI rep proposals (spec §6.3)."""
 import time
 import tkinter as tk
 

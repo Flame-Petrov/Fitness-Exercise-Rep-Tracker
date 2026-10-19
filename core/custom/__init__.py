@@ -1,7 +1,7 @@
 """Custom exercises learned from a marked clip (spec: designer brief 003)."""
 from core.custom.counter import CustomCounter, ProgressCounter
 from core.custom.features import (
-    FEATURE_LABELS_BG,
+    FEATURE_LABELS,
     FEATURE_NAMES,
     JOINT_GROUPS,
     N_FEATURES,

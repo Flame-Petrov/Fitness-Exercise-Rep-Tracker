@@ -70,23 +70,23 @@ def fit_display(frame: np.ndarray, max_w=1280, max_h=900) -> np.ndarray:
 BASE = HudState(
     exercise="squat", menu_open=False, hovered=None, source_mode="live",
     video_pos_sec=None, video_len_sec=None, reps=0, phase="top", person_visible=True,
-    feedback_text="Готов", feedback_severity="success", rep_angle=171.0, rep_min_angle=None,
+    feedback_text="Ready", feedback_severity="success", rep_angle=171.0, rep_min_angle=None,
     top_threshold=SQUAT_TOP, target_angle=SQUAT_TARGET, frame_errors=(), hints_mode="auto",
     level=6, rank="athlete", level_progress=0.62, level_xp=310.0, level_span=500.0,
 )
 
 DESCENDING = replace(
-    BASE, reps=7, phase="bottom", feedback_text="Слез по-дълбоко", feedback_severity="warning",
+    BASE, reps=7, phase="bottom", feedback_text="Go deeper", feedback_severity="warning",
     rep_angle=angle_for_progress(SQUAT_TOP, SQUAT_TARGET, 0.8),
     rep_min_angle=angle_for_progress(SQUAT_TOP, SQUAT_TARGET, 0.85),
 )
 
 
 CUSTOM_MENU = (
-    ("squat", "Клек", "1", "builtin"),
-    ("pushup", "Лицеви опори", "2", "builtin"),
-    ("custom:napad-3f9a", "Напад", "3", "custom"),
-    ("custom:kofichka-91c2", "Бицепсово сгъване", "4", "custom"),
+    ("squat", "Squat", "1", "builtin"),
+    ("pushup", "Push-ups", "2", "builtin"),
+    ("custom:lunge-3f9a", "Lunge", "3", "custom"),
+    ("custom:biceps-curl-91c2", "Biceps curl", "4", "custom"),
 )
 
 
@@ -103,14 +103,14 @@ def scenarios(now: float):
          anim(session_started_at=now, gauge_opacity=0.6), (1280, 720)),
         ("02_live_descending", DESCENDING, SQUAT_POSE, anim(), (1280, 720)),
         ("03_rep_completed",
-         replace(BASE, reps=8, feedback_text="Добро повторение", rep_angle=168.0),
+         replace(BASE, reps=8, feedback_text="Good rep", rep_angle=168.0),
          STAND_POSE,
          anim(rep_completed_at=now - theme.DUR_PULSE / 2, last_rep_label="correct", last_rep_score=100,
               last_rep_xp=15.0, record_text=record_text("most_reps", 8, "squat"),
               record_started_at=now - 1.0),
          (1280, 720)),
         ("04_form_error",
-         replace(BASE, exercise="pushup", reps=4, phase="descending", feedback_text="Стегни тялото",
+         replace(BASE, exercise="pushup", reps=4, phase="descending", feedback_text="Brace your body",
                  feedback_severity="danger", rep_angle=102.0, rep_min_angle=100.0,
                  top_threshold=PUSHUP_TOP, target_angle=PUSHUP_TARGET, frame_errors=("body_line_break",)),
          PUSH_POSE, anim(), (1280, 720)),
@@ -123,16 +123,16 @@ def scenarios(now: float):
          SQUAT_POSE, anim(), (1280, 720)),
         ("08_small_window", DESCENDING, SQUAT_POSE, anim(), (960, 540)),
         ("10_custom_menu",
-         replace(BASE, exercise="custom:napad-3f9a", exercise_label="НАПАД", menu_open=True,
+         replace(BASE, exercise="custom:lunge-3f9a", exercise_label="LUNGE", menu_open=True,
                  hovered="menu:custom:kofichka-91c2", progress_mode=True, progress=0.42, best_progress=0.55,
                  peak_threshold=0.78, rep_angle=None, phase="descending", reps=3,
-                 feedback_text="Продължи", feedback_severity="info",
+                 feedback_text="Keep going", feedback_severity="info",
                  menu_items=CUSTOM_MENU),
          SQUAT_POSE, anim(menu_was_open=True, menu_opened_at=now - 1.0), (1280, 720)),
-        ("11_xp_flying", replace(BASE, reps=8, feedback_text="Добро повторение", rep_angle=168.0), STAND_POSE,
+        ("11_xp_flying", replace(BASE, reps=8, feedback_text="Good rep", rep_angle=168.0), STAND_POSE,
          anim(rep_completed_at=now - 0.55, xp_fly_at=now - 0.55, xp_from=(6, 0.59), last_rep_label="correct",
               last_rep_score=100, last_rep_xp=15.0), (1280, 720)),
-        ("12_xp_landed", replace(BASE, reps=8, feedback_text="Добро повторение", rep_angle=168.0), STAND_POSE,
+        ("12_xp_landed", replace(BASE, reps=8, feedback_text="Good rep", rep_angle=168.0), STAND_POSE,
          anim(rep_completed_at=now - 1.0, xp_fly_at=now - 1.0, xp_from=(6, 0.59), last_rep_label="correct",
               last_rep_score=100, last_rep_xp=15.0), (1280, 720)),
         ("09_portrait_video", replace(DESCENDING, source_mode="video", video_pos_sec=42.0, video_len_sec=130.0),

@@ -1,5 +1,5 @@
 """
-ProgressWindow: "Нива и прогрес" (brief 004) — level, rank and history of every
+ProgressWindow: "Levels & progress" (brief 004) — level, rank and history of every
 exercise, built-in and custom. Opened from the launcher; returns ("train", key)
 or None.
 """
@@ -296,7 +296,7 @@ class ProgressWindow:
         self.root.bind("<Return>", self._on_return)
         self.root.bind("<KP_Enter>", self._on_return)
         self.root.bind("<space>", self._on_return)
-        # Left / Right switch the filter tabs (Всички / Вградени / Мои)
+        # Left / Right switch the filter tabs (All / Built-in / Mine)
         self.root.bind("<Left>", lambda e: self.filter_control.step(-1))
         self.root.bind("<Right>", lambda e: self.filter_control.step(1))
         self.root.protocol("WM_DELETE_WINDOW", self.close)
@@ -727,7 +727,7 @@ class ProgressWindow:
         canvas.create_image(0, 0, anchor="nw", image=self._ring_photo(progress))
         canvas.create_text(RING / 2, RING / 2 - 6, text=str(round(level_value)), font=self.f["ring_level"],
                            fill=C["text"])
-        canvas.create_text(RING / 2, RING / 2 + 20, text="НИВО", font=self.f["caption_small"], fill=C["muted"])
+        canvas.create_text(RING / 2, RING / 2 + 20, text="LEVEL", font=self.f["caption_small"], fill=C["muted"])
 
         if self._train_button is None:   # kept across tween frames
             self._train_button = Button(canvas, P["train"], lambda: self._finish(("train", d.key)), kind="primary",
