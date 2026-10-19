@@ -58,6 +58,16 @@ class RepCounter:
         if frame_features.get("low_confidence", False):
             self.current_rep["had_low_confidence"] = True
 
+    def at_start_position(self, frame_features) -> bool:
+        """Standing up / arms extended: where a rep may begin."""
+        rep_angle = frame_features.get("rep_angle")
+        return rep_angle is not None and rep_angle >= self.top_threshold
+
+    def abort_rep(self):
+        """Drops a rep in progress without counting it (e.g. the body left the frame)."""
+        self.state = self.TOP
+        self.current_rep = None
+
     def update(self, frame_features, timestamp_sec=None):
         rep_angle = frame_features.get("rep_angle")
         result = {"rep_completed": False, "rep_memory": None}

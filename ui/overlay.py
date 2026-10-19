@@ -1,164 +1,101 @@
+"""Pose skeleton drawing (spec §7.9). Draw on the display-resolution frame."""
+from typing import Iterable, Optional
+
 import cv2
 import numpy as np
-from functools import lru_cache
-from PIL import Image, ImageDraw, ImageFont
 
+from ui import theme
+from ui.hud import angle_tag_bitmap
+from ui.primitives import blit_rgba
 
-POSE_CONNECTIONS = [
-    # Head
-    (0, 1), (0, 2),
-    (1, 3), (2, 4),
+NOSE = 0
+BODY_JOINTS = tuple(range(5, 17))  # face keypoints 1–4 (eyes, ears) are skipped
 
-    # Upper body
+BODY_BONES = (
     (5, 6),
     (5, 7), (7, 9),
     (6, 8), (8, 10),
-
-    # Torso
     (5, 11), (6, 12),
     (11, 12),
-
-    # Legs
     (11, 13), (13, 15),
     (12, 14), (14, 16),
-]
+)
+
+ERROR_BONES = {
+    "torso_lean": ((5, 11), (6, 12)),
+    "body_line_break": ((5, 11), (6, 12), (11, 13), (12, 14), (13, 15), (14, 16)),
+}
+
+MEASURED_JOINTS = {
+    "squat": (13, 14),   # knees
+    "pushup": (7, 8),    # elbows
+}
+
+BONE_OPACITY = 0.7
 
 
-@lru_cache(maxsize=8)
-def _get_font(font_size=20):
-    possible_fonts = [
-        "C:/Windows/Fonts/arial.ttf",
-        "C:/Windows/Fonts/segoeui.ttf",
-        "C:/Windows/Fonts/tahoma.ttf",
-    ]
-
-    for font_path in possible_fonts:
-        try:
-            return ImageFont.truetype(font_path, font_size)
-        except Exception:
-            continue
-
-    return ImageFont.load_default()
-
-
-@lru_cache(maxsize=64)
-def _render_text_panel(
-    lines,
-    line_height,
-    font_size,
-    color,
-    bg_color,
-    padding_x,
-    padding_y,
-    block_alpha,
+def draw_pose(
+    frame: np.ndarray,
+    kpts_xy: np.ndarray,
+    confs: np.ndarray,
+    exercise: str,
+    frame_errors: Iterable[str] = (),
+    rep_angle: Optional[float] = None,
+    visible: Optional[np.ndarray] = None,
+    rep_joint: Optional[int] = None,
 ):
-    if not lines:
-        empty_panel = np.zeros((1, 1, 3), dtype=np.uint8)
-        empty_alpha = np.zeros((1, 1), dtype=np.float32)
-        return empty_panel, empty_alpha
+    """
+    visible:   which joints to draw (JointTracker's hysteresis mask); defaults to conf ≥ 0.3
+    rep_joint: the joint the rep angle was measured at; it gets the angle tag
+    """
+    H, W = frame.shape[:2]
+    u = theme.unit_scale(W, H)
+    if visible is None:
+        visible = confs >= 0.3
+    points = [(int(round(x)), int(round(y))) for x, y in kpts_xy]
 
-    font = _get_font(font_size)
-    dummy_img = Image.new("RGB", (1, 1), (0, 0, 0))
-    dummy_draw = ImageDraw.Draw(dummy_img)
-
-    text_color = (color[2], color[1], color[0], 255)
-    panel_color = (bg_color[2], bg_color[1], bg_color[0], int(255 * block_alpha))
-
-    max_width = 0
-    total_height = 0
-    text_lines = tuple(str(line) for line in lines)
-
-    for line in text_lines:
-        bbox = dummy_draw.textbbox((0, 0), line, font=font)
-        text_w = bbox[2] - bbox[0]
-        text_h = bbox[3] - bbox[1]
-        max_width = max(max_width, text_w)
-        total_height += max(text_h, line_height)
-
-    panel_w = max_width + (padding_x * 2)
-    panel_h = total_height + (padding_y * 2)
-
-    panel = Image.new("RGBA", (panel_w, panel_h), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(panel)
-    draw.rounded_rectangle(
-        [0, 0, panel_w - 1, panel_h - 1],
-        radius=10,
-        fill=panel_color,
-    )
-
-    current_y = padding_y
-    for line in text_lines:
-        draw.text((padding_x, current_y), line, font=font, fill=text_color)
-        current_y += line_height
-
-    panel_rgba = np.array(panel, dtype=np.uint8)
-    panel_bgr = cv2.cvtColor(panel_rgba[:, :, :3], cv2.COLOR_RGB2BGR)
-    panel_alpha = panel_rgba[:, :, 3].astype(np.float32) / 255.0
-    return panel_bgr, panel_alpha
-
-
-def draw_text_block(
-    frame,
-    lines,
-    x=20,
-    y=20,
-    line_height=28,
-    font_size=20,
-    color=(0, 255, 0),
-    bg_color=(0, 0, 0),
-    padding_x=10,
-    padding_y=8,
-    block_alpha=0.65,
-):
-    if not lines:
+    drawn = [i for i in (NOSE,) + BODY_JOINTS if visible[i]]
+    if not drawn:
         return
 
-    panel_bgr, panel_alpha = _render_text_panel(
-        tuple(str(line) for line in lines),
-        line_height,
-        font_size,
-        tuple(color),
-        tuple(bg_color),
-        padding_x,
-        padding_y,
-        block_alpha,
-    )
+    error_bones = set()
+    for error in frame_errors:
+        error_bones.update(ERROR_BONES.get(error, ()))
 
-    panel_h, panel_w = panel_bgr.shape[:2]
-    top = max(0, y - padding_y)
-    left = max(0, x - padding_x)
-    bottom = min(frame.shape[0], top + panel_h)
-    right = min(frame.shape[1], left + panel_w)
+    # Neutral bones: translucent, blended only inside the person's bounding box
+    pad = theme.px(20, u)
+    xs = [points[i][0] for i in drawn]
+    ys = [points[i][1] for i in drawn]
+    x0, y0 = max(0, min(xs) - pad), max(0, min(ys) - pad)
+    x1, y1 = min(W, max(xs) + pad), min(H, max(ys) + pad)
+    if x1 > x0 and y1 > y0:
+        roi = frame[y0:y1, x0:x1]
+        overlay = roi.copy()
+        for a, b in BODY_BONES:
+            if visible[a] and visible[b] and (a, b) not in error_bones:
+                cv2.line(overlay, (points[a][0] - x0, points[a][1] - y0), (points[b][0] - x0, points[b][1] - y0),
+                         theme.bgr(theme.TEXT), theme.px(3, u), cv2.LINE_AA)
+        cv2.addWeighted(overlay, BONE_OPACITY, roi, 1.0 - BONE_OPACITY, 0, dst=roi)
 
-    if bottom <= top or right <= left:
-        return
+    for a, b in error_bones:
+        if visible[a] and visible[b]:
+            cv2.line(frame, points[a], points[b], theme.bgr(theme.DANGER), theme.px(4, u), cv2.LINE_AA)
 
-    panel_crop = panel_bgr[: bottom - top, : right - left]
-    alpha_crop = panel_alpha[: bottom - top, : right - left][..., None]
-    roi = frame[top:bottom, left:right].astype(np.float32)
+    measured = [i for i in MEASURED_JOINTS.get(exercise, ()) if visible[i]]
+    for i in drawn:
+        if i in measured:
+            cv2.circle(frame, points[i], theme.px(9, u), theme.bgr(theme.ACCENT), theme.px(2.5, u), cv2.LINE_AA)
+        radius = theme.px(3 if i == NOSE else 5, u)
+        outline_w = 1 if i == NOSE else theme.px(1.5, u)  # a 2 px outline would swallow the small nose dot
+        cv2.circle(frame, points[i], radius, theme.bgr(theme.TEXT), -1, cv2.LINE_AA)
+        cv2.circle(frame, points[i], radius, theme.bgr(theme.INK), outline_w, cv2.LINE_AA)
 
-    blended = (panel_crop.astype(np.float32) * alpha_crop) + (roi * (1.0 - alpha_crop))
-    frame[top:bottom, left:right] = blended.astype(np.uint8)
-
-
-def draw_pose_skeleton(frame, kpts_xy, confs=None, conf_thr=0.3):
-    for a, b in POSE_CONNECTIONS:
-        if a >= len(kpts_xy) or b >= len(kpts_xy):
-            continue
-
-        if confs is not None:
-            if confs[a] < conf_thr or confs[b] < conf_thr:
-                continue
-
-        x1, y1 = int(kpts_xy[a][0]), int(kpts_xy[a][1])
-        x2, y2 = int(kpts_xy[b][0]), int(kpts_xy[b][1])
-
-        cv2.line(frame, (x1, y1), (x2, y2), (255, 200, 0), 2, cv2.LINE_AA)
-
-
-def draw_pose_points(frame, kpts_xy, confs=None, conf_thr=0.3):
-    for i, pt in enumerate(kpts_xy):
-        x_pt, y_pt = int(pt[0]), int(pt[1])
-        if confs is not None and confs[i] < conf_thr:
-            continue
-        cv2.circle(frame, (x_pt, y_pt), 4, (0, 255, 255), -1)
+    if rep_angle is not None and measured:
+        joint = rep_joint if rep_joint in measured else max(measured, key=lambda i: confs[i])
+        tag = angle_tag_bitmap(f"{round(rep_angle)}°", u)
+        th, tw = tag.shape[:2]
+        jx, jy = points[joint]
+        tx = jx + theme.px(14, u)
+        if tx + tw > W:
+            tx = jx - theme.px(14, u) - tw
+        blit_rgba(frame, tag, tx, jy - theme.px(12, u) - th / 2)

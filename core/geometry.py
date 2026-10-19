@@ -33,6 +33,30 @@ def angle_deg(a, b, c):
     return float(np.degrees(np.arccos(cosang)))
 
 
+def confident_side_angle(kpts_xy, kpts_conf, visible, sides):
+    """
+    Angle at the middle joint of the most confident fully visible side.
+
+    sides: e.g. ((11, 13, 15), (12, 14, 16)) for left/right knee.
+    Returns (angle, (a, b, c), side_conf); (None, None, 0.0) when no side has all
+    three joints visible. Using one real side beats averaging with a guessed one.
+    """
+    best = (None, None, 0.0)
+    for a, b, c in sides:
+        if not (visible[a] and visible[b] and visible[c]):
+            continue
+        side_conf = float(np.mean([kpts_conf[a], kpts_conf[b], kpts_conf[c]]))
+        if side_conf > best[2]:
+            angle = angle_deg(kpts_xy[a], kpts_xy[b], kpts_xy[c])
+            if angle is not None:
+                best = (angle, (a, b, c), side_conf)
+    return best
+
+
+def visibility_mask(kpts_conf, threshold=0.3):
+    return np.asarray(kpts_conf) >= threshold
+
+
 def torso_angle_from_vertical(shoulder_mid, hip_mid):
     """
     0 deg = perfectly vertical torso

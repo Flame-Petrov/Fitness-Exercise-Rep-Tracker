@@ -1,64 +1,38 @@
-import numpy as np
-
 from config.squat_rules import SQUAT_RULES
-from core.geometry import angle_deg, midpoint, torso_angle_from_vertical
-from utils.constants import COCO_KEYPOINTS
+from core.geometry import confident_side_angle, midpoint, torso_angle_from_vertical, visibility_mask
 
 
 class SquatAnalyzer:
     def __init__(self):
         self.rules = SQUAT_RULES
 
-    def _get_point(self, kpts, name):
-        idx = COCO_KEYPOINTS[name]
-        return kpts[idx]
+    # (a, b, c) joints per side; the angle is measured at b
+    KNEE_SIDES = ((11, 13, 15), (12, 14, 16))   # hip – knee – ankle
+    HIP_SIDES = ((5, 11, 13), (6, 12, 14))      # shoulder – hip – knee
+    TORSO_SIDES = ((5, 11), (6, 12))            # shoulder – hip
 
-    def extract_frame_features(self, kpts_xy, kpts_conf):
-        try:
-            ls = self._get_point(kpts_xy, "left_shoulder")
-            rs = self._get_point(kpts_xy, "right_shoulder")
-            lh = self._get_point(kpts_xy, "left_hip")
-            rh = self._get_point(kpts_xy, "right_hip")
-            lk = self._get_point(kpts_xy, "left_knee")
-            rk = self._get_point(kpts_xy, "right_knee")
-            la = self._get_point(kpts_xy, "left_ankle")
-            ra = self._get_point(kpts_xy, "right_ankle")
-        except Exception:
-            return {
-                "rep_angle": None,
-                "secondary_angle": None,
-                "hip_angle": None,
-                "low_confidence": True,
-                "frame_errors": ["low_confidence"],
-            }
+    def _torso_angle(self, kpts_xy, kpts_conf, visible):
+        if all(visible[i] for i in (5, 6, 11, 12)):
+            return torso_angle_from_vertical(midpoint(kpts_xy[5], kpts_xy[6]), midpoint(kpts_xy[11], kpts_xy[12]))
+        sides = [(s, h) for s, h in self.TORSO_SIDES if visible[s] and visible[h]]
+        if not sides:
+            return None
+        s, h = max(sides, key=lambda side: kpts_conf[side[0]] + kpts_conf[side[1]])
+        return torso_angle_from_vertical(kpts_xy[s], kpts_xy[h])
 
-        conf_indices = [
-            COCO_KEYPOINTS["left_shoulder"],
-            COCO_KEYPOINTS["right_shoulder"],
-            COCO_KEYPOINTS["left_hip"],
-            COCO_KEYPOINTS["right_hip"],
-            COCO_KEYPOINTS["left_knee"],
-            COCO_KEYPOINTS["right_knee"],
-            COCO_KEYPOINTS["left_ankle"],
-            COCO_KEYPOINTS["right_ankle"],
-        ]
+    def extract_frame_features(self, kpts_xy, kpts_conf, visible=None):
+        """
+        Angles come only from joints the model actually sees: the most confident
+        fully visible side, never an average with a guessed (hidden) side.
+        """
+        if visible is None:
+            visible = visibility_mask(kpts_conf)
 
-        mean_conf = float(np.mean(kpts_conf[conf_indices]))
-        low_conf = mean_conf < self.rules["min_pose_conf"]
+        knee_angle, knee_side, side_conf = confident_side_angle(kpts_xy, kpts_conf, visible, self.KNEE_SIDES)
+        hip_angle, _, _ = confident_side_angle(kpts_xy, kpts_conf, visible, self.HIP_SIDES)
+        torso_angle = self._torso_angle(kpts_xy, kpts_conf, visible)
 
-        left_knee_angle = angle_deg(lh, lk, la)
-        right_knee_angle = angle_deg(rh, rk, ra)
-        valid_knees = [a for a in [left_knee_angle, right_knee_angle] if a is not None]
-        knee_angle = float(np.mean(valid_knees)) if valid_knees else None
-
-        left_hip_angle = angle_deg(ls, lh, lk)
-        right_hip_angle = angle_deg(rs, rh, rk)
-        valid_hips = [a for a in [left_hip_angle, right_hip_angle] if a is not None]
-        hip_angle = float(np.mean(valid_hips)) if valid_hips else None
-
-        shoulder_mid = midpoint(ls, rs)
-        hip_mid = midpoint(lh, rh)
-        torso_angle = torso_angle_from_vertical(shoulder_mid, hip_mid)
+        low_conf = knee_angle is None or side_conf < self.rules["min_pose_conf"]
 
         frame_errors = []
         if low_conf:
@@ -68,6 +42,7 @@ class SquatAnalyzer:
 
         return {
             "rep_angle": knee_angle,
+            "rep_joint": knee_side[1] if knee_side else None,
             "secondary_angle": torso_angle,
             "hip_angle": hip_angle,
             "low_confidence": low_conf,

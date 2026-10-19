@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Pose model weights: Ultralytics downloads them on first run,
+# and the OpenVINO export is rebuilt automatically on Intel GPUs
+*.pt
+*_openvino_model/
+
+# OpenVINO GPU kernel compiler log
+kernel.errors.txt
+
+# Personal training data (progress database, rep logs, recorded clips,
+# custom exercises, drafts, UI preferences) and generated HUD previews.
+# The app recreates these folders on first run.
+data/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+Desktop.ini
+.DS_Store

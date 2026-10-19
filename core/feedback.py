@@ -80,3 +80,73 @@ def build_feedback_from_summary(rep_summary, exercise):
             return mapping[key]
 
     return "Коригирай формата"
+
+FEEDBACK_SEVERITY = {
+    "Готов": "success",
+    "Добро повторение": "success",
+    "Превключено на клек": "info",
+    "Превключено на лицеви опори": "info",
+    "Броячът е нулиран": "info",
+    "Цялото тяло трябва да е в кадъра": "warning",
+    "Застани така, че движението да се вижда в кадъра": "warning",
+    "Продължи": "info",
+    "Следи формата": "info",
+    "Слез по-дълбоко": "warning",
+    "Слез по-долу": "warning",
+    "Изправи се горе": "warning",
+    "Изправи се горе докрай": "warning",
+    "Разгъни ръцете горе": "warning",
+    "Разгъни ръцете докрай": "warning",
+    "Контролирай темпото": "warning",
+    "Изправи торса": "danger",
+    "Стегни тялото": "danger",
+    "Коригирай формата": "danger",
+    "Застани по-ясно пред камерата": "danger",
+}
+
+
+def feedback_severity(text: str) -> str:
+    return FEEDBACK_SEVERITY.get(text, "info")
+
+
+def register_severity(text: str, severity: str):
+    """Custom exercises bring their own cue texts (form cues are "danger")."""
+    FEEDBACK_SEVERITY.setdefault(text, severity)
+
+
+# ---------------------------------------------------------------- custom exercises
+CUSTOM_GO_ON = "Продължи"
+CUSTOM_RETURN = "Върни се в начална позиция"
+FEEDBACK_SEVERITY.setdefault(CUSTOM_RETURN, "warning")
+FEEDBACK_SEVERITY.setdefault("Довърши движението", "warning")
+
+
+def build_custom_live_feedback(frame_features, rep_state, analyzer):
+    if frame_features.get("low_confidence", False):
+        return "Застани по-ясно пред камерата"
+
+    form_errors = [e for e in frame_features.get("frame_errors", []) if e.startswith("form:")]
+    if form_errors:
+        return analyzer.form_cue(form_errors[0])
+
+    if rep_state in ("descending", "bottom"):
+        return CUSTOM_GO_ON
+    if rep_state == "ascending":
+        return CUSTOM_RETURN
+    return "Готов"
+
+
+def build_custom_feedback_from_summary(rep_summary, analyzer):
+    errors = rep_summary.get("errors", [])
+    if not errors:
+        return "Добро повторение"
+    if "insufficient_range" in errors:
+        return analyzer.cues.get("insufficient_range", "Довърши движението")
+    form_errors = [e for e in errors if e.startswith("form:")]
+    if form_errors:
+        return analyzer.form_cue(form_errors[0])
+    if "invalid_rep_timing" in errors:
+        return "Контролирай темпото"
+    if "low_confidence" in errors:
+        return "Застани по-ясно пред камерата"
+    return "Коригирай формата"

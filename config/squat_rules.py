@@ -1,7 +1,8 @@
 SQUAT_RULES = {
     # Pose
     "min_pose_conf": 0.35,
-    "smoothing_alpha": 0.4,
+    "smoothing_min_cutoff": 1.0,
+    "smoothing_beta": 0.05,
 
     # Rep phase thresholds
     "standing_knee_angle": 155.0,

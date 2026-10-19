@@ -1,75 +1,29 @@
-import numpy as np
-
 from config.pushup_rules import PUSHUP_RULES
-from core.geometry import angle_deg
-from utils.constants import COCO_KEYPOINTS
+from core.geometry import confident_side_angle, visibility_mask
 
 
 class PushupAnalyzer:
     def __init__(self):
         self.rules = PUSHUP_RULES
 
-    def _get_point(self, kpts, name):
-        idx = COCO_KEYPOINTS[name]
-        return kpts[idx]
+    # (a, b, c) joints per side; the angle is measured at b
+    ELBOW_SIDES = ((5, 7, 9), (6, 8, 10))       # shoulder – elbow – wrist
+    BODY_LINE_SIDES = ((5, 11, 15), (6, 12, 16))  # shoulder – hip – ankle
 
-    def _body_line_angle(self, shoulder, hip, ankle):
+    def extract_frame_features(self, kpts_xy, kpts_conf, visible=None):
         """
-        Angle shoulder-hip-ankle.
-        Ideal push-up body line is close to 180 deg.
-        We measure deviation from 180.
+        Angles come only from joints the model actually sees: the most confident
+        fully visible side, never an average with a guessed (hidden) side.
         """
-        angle = angle_deg(shoulder, hip, ankle)
-        if angle is None:
-            return None
-        return abs(180.0 - angle)
+        if visible is None:
+            visible = visibility_mask(kpts_conf)
 
-    def extract_frame_features(self, kpts_xy, kpts_conf):
-        try:
-            ls = self._get_point(kpts_xy, "left_shoulder")
-            rs = self._get_point(kpts_xy, "right_shoulder")
-            le = self._get_point(kpts_xy, "left_elbow")
-            re = self._get_point(kpts_xy, "right_elbow")
-            lw = self._get_point(kpts_xy, "left_wrist")
-            rw = self._get_point(kpts_xy, "right_wrist")
-            lh = self._get_point(kpts_xy, "left_hip")
-            rh = self._get_point(kpts_xy, "right_hip")
-            la = self._get_point(kpts_xy, "left_ankle")
-            ra = self._get_point(kpts_xy, "right_ankle")
-        except Exception:
-            return {
-                "rep_angle": None,
-                "secondary_angle": None,
-                "body_line_dev": None,
-                "low_confidence": True,
-                "frame_errors": ["low_confidence"],
-            }
+        elbow_angle, elbow_side, side_conf = confident_side_angle(kpts_xy, kpts_conf, visible, self.ELBOW_SIDES)
+        body_angle, _, _ = confident_side_angle(kpts_xy, kpts_conf, visible, self.BODY_LINE_SIDES)
+        # Ideal push-up body line is close to 180 deg; we measure the deviation from it
+        body_line_dev = abs(180.0 - body_angle) if body_angle is not None else None
 
-        conf_indices = [
-            COCO_KEYPOINTS["left_shoulder"],
-            COCO_KEYPOINTS["right_shoulder"],
-            COCO_KEYPOINTS["left_elbow"],
-            COCO_KEYPOINTS["right_elbow"],
-            COCO_KEYPOINTS["left_wrist"],
-            COCO_KEYPOINTS["right_wrist"],
-            COCO_KEYPOINTS["left_hip"],
-            COCO_KEYPOINTS["right_hip"],
-            COCO_KEYPOINTS["left_ankle"],
-            COCO_KEYPOINTS["right_ankle"],
-        ]
-
-        mean_conf = float(np.mean(kpts_conf[conf_indices]))
-        low_conf = mean_conf < self.rules["min_pose_conf"]
-
-        left_elbow_angle = angle_deg(ls, le, lw)
-        right_elbow_angle = angle_deg(rs, re, rw)
-        valid_elbows = [a for a in [left_elbow_angle, right_elbow_angle] if a is not None]
-        elbow_angle = float(np.mean(valid_elbows)) if valid_elbows else None
-
-        left_body_line_dev = self._body_line_angle(ls, lh, la)
-        right_body_line_dev = self._body_line_angle(rs, rh, ra)
-        valid_body = [a for a in [left_body_line_dev, right_body_line_dev] if a is not None]
-        body_line_dev = float(np.mean(valid_body)) if valid_body else None
+        low_conf = elbow_angle is None or side_conf < self.rules["min_pose_conf"]
 
         frame_errors = []
         if low_conf:
@@ -79,7 +33,8 @@ class PushupAnalyzer:
 
         return {
             "rep_angle": elbow_angle,          # primary angle for rep counting
-            "secondary_angle": body_line_dev, # optional extra metric
+            "rep_joint": elbow_side[1] if elbow_side else None,
+            "secondary_angle": body_line_dev,  # optional extra metric
             "body_line_dev": body_line_dev,
             "low_confidence": low_conf,
             "frame_errors": frame_errors,
